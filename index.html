@@ -6219,9 +6219,36 @@ const AIBOU_TYPES=[
      {n:'でんせつの ゆうしゃ', say:'ついに でんせつの ゆうしゃに なった！'},
    ],
    taps:['きょうも がんばろう！','いっしょに べんきょう しよう！','スターで つよく なるぞ！','えいっ！やあっ！','つぎの そうびが たのしみ！']},
-  {key:'robot',  name:'ロボット',    icon:'🤖', ready:false},
-  {key:'dino',   name:'きょうりゅう', icon:'🦖', ready:false},
-  {key:'ghost',  name:'おばけ',      icon:'👻', ready:false},
+  {key:'robot', name:'ロボット', icon:'🤖', ready:true,
+   stages:[
+     {n:'ちびロボ',     say:'ピピッ！よろしくね！いっしょに がんばろう！'},
+     {n:'あるくロボ',   say:'あしが ついて あるけるように なった！'},
+     {n:'よろいロボ',   say:'じょうぶな よろいを つけたよ！'},
+     {n:'ツノロボ',     say:'ツノが はえて パワーアップ！'},
+     {n:'ソードロボ',   say:'ひかる ソードと マントを てに いれた！'},
+     {n:'スーパーロボ', say:'にじいろの つばさで そらを とぶ スーパーロボだ！'},
+   ],
+   taps:['ピピッ！きょうも がんばろう！','べんきょう モード オン！','スター エネルギー じゅうでん ちゅう！','ガシャーン！','いっしょに パワーアップ しよう！']},
+  {key:'dino', name:'きょうりゅう', icon:'🦖', ready:true,
+   stages:[
+     {n:'あかちゃんりゅう', say:'たまごから うまれたよ！よろしくね！'},
+     {n:'こどもりゅう',     say:'じぶんの あしで たてたよ！'},
+     {n:'ツノりゅう',       say:'あたまに ツノが はえた！'},
+     {n:'トゲりゅう',       say:'せなかの トゲが かっこいい！'},
+     {n:'ほのおりゅう',     say:'くちから ひを はけるように なった！'},
+     {n:'でんせつの りゅう', say:'にじいろの つばさで そらを とぶ でんせつの りゅうだ！'},
+   ],
+   taps:['ガオー！','きょうも がんばろう！','もっと おおきく なりたいな！','しっぽ ふりふり！','スター だいすき！']},
+  {key:'ghost', name:'おばけ', icon:'👻', ready:true,
+   stages:[
+     {n:'ちびおばけ',       say:'ふわふわ！よろしくね！'},
+     {n:'まるおばけ',       say:'まんまるの からだに なったよ！'},
+     {n:'ぼうしおばけ',     say:'すてきな ぼうしを かぶったよ！'},
+     {n:'ランタンおばけ',   say:'ランタンで あかるく てらすよ！'},
+     {n:'なかまおばけ',     say:'なかまの おばけが あつまって きた！'},
+     {n:'おばけの おうさま', say:'おしろの おうさまに なった！'},
+   ],
+   taps:['ばあっ！','ふわふわ！','こわくないよ！','いっしょに べんきょう しよう！','ひゅー どろどろ！']},
   {key:'wizard', name:'まほうつかい', icon:'🧙', ready:false},
 ];
 const aibouType=k=>AIBOU_TYPES.find(t=>t.key===k);
@@ -6381,7 +6408,7 @@ function openAibouHall(){
 function openAibouAlbum(i){
   const d=aibouRec().done[i], t=d && aibouType(d.type); if(!t) return;
   const cells=t.stages.map((s,k)=>`<div><img src="${aibouImg(t.key,k+1)}" alt="${s.n}"><span>${k+1}. ${s.n}</span></div>`).join('');
-  aibouPopShow('album',`<div class="ehp-title" style="font-size:22px;color:#1E4E8C">${t.icon} ${t.name}の せいちょう</div>
+  aibouPopShow('album',`<div class="ehp-title" style="font-size:18px;color:#1E4E8C">${t.icon} ${t.name}の せいちょう</div>
     <div class="aib-album">${cells}</div>
     <button class="aib-btn sub" onclick="openAibouHall()">もどる</button>`);
 }
