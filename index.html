@@ -698,6 +698,23 @@ body{
   transition:transform .12s,box-shadow .12s;
 }
 .ehp-btn:active{transform:translateY(6px);box-shadow:0 1px 0 #CC333366}
+/* ═══ ⭐ そだてる ものの きりかえ ═══ */
+#grow-switch{margin:20px 0 0;text-align:center}
+.grow-sw-title{font-size:15px;font-weight:900;color:#5D4037;margin-bottom:8px}
+.grow-sw{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grow-opt{border:3px solid #E0D6C8;background:#fff;border-radius:20px;padding:10px 6px 8px;font-family:inherit;
+  font-size:18px;font-weight:900;color:#8D7B6A;cursor:pointer;box-shadow:0 4px 0 #E0D6C8;display:flex;flex-direction:column;align-items:center;gap:2px}
+.grow-opt span{font-size:11px;font-weight:800;opacity:.85}
+.grow-opt:active{transform:translateY(3px);box-shadow:0 1px 0 #E0D6C8}
+.grow-opt.on{border-color:#FFB300;background:linear-gradient(135deg,#FFF8D6,#FFE38A);color:#6D4C00;box-shadow:0 4px 0 #E0A000}
+.grow-opt.on span{color:#C25E00}
+.grow-sw-note{font-size:11px;font-weight:700;color:#A1887F;margin-top:6px}
+.egg-title{flex-wrap:wrap;row-gap:4px}
+.grow-badge{font-family:inherit;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;white-space:nowrap;border:none}
+.grow-badge.on{background:#FFB300;color:#fff;box-shadow:0 2px 0 #E0A000}
+.grow-badge.off{background:#ECEFF1;color:#78909C;cursor:pointer}
+#egg-widget.grow-off,#aibou-widget.grow-off{opacity:.62;filter:saturate(.45)}
+#egg-widget,#aibou-widget{transition:opacity .3s,filter .3s}
 /* ═══ 🌟 あいぼうそだて ═══ */
 #aibou-widget{
   margin:20px 0 0;
@@ -1190,11 +1207,13 @@ body{
     <span class="rev-badge"><b id="review-count">0</b><span>もん</span></span>
   </button>
   <div id="home-score-wrap"></div>
+  <!-- ⭐ そだてる ものの きりかえ（renderGrowSwitch が描画） -->
+  <div id="grow-switch"></div>
   <!-- 🌟 あいぼうそだて（renderAibouWidget が描画） -->
   <div id="aibou-widget"></div>
   <!-- 🥚 たまごそだて -->
   <div id="egg-widget">
-    <div class="egg-title">🥚 たまごをそだてよう！</div>
+    <div class="egg-title"><span style="white-space:nowrap">🥚 たまごをそだてよう！</span><span id="egg-grow-badge"></span></div>
     <div class="egg-stage-wrap">
       <div id="egg-svg-wrap" onclick="eggTap()" title="たまごをタップ！">
         <!-- SVGは JS で描画 -->
@@ -5523,6 +5542,7 @@ let REC = {
   kanjiMastered: {},      // {kanji: true} 習得済み漢字
   maxLv: {add:0,sub:0,eng:0,kan:0,clk:0,shp:0}, // 各コース最高クリアLv
   eggs: null,             // 🥚 たまごそだてデータ
+  growTarget: 'egg',      // ⭐ スターで そだてる もの（'egg' | 'aibou'）
 };
 // ============================================================
 // 👦 おこさまのなまえ管理（loadRecord より前に宣言必須）
@@ -6171,6 +6191,7 @@ function renderEggWidget(){
 
   renderEggCollection();
   renderAibouWidget();
+  renderGrowSwitch();
 }
 
 // コレクション表示（2ページ：1〜50 / 51〜100）
@@ -6281,20 +6302,25 @@ function eggTap(){
 }
 
 // スター追加時に卵に反映
+// スターは えらんでいる ほう（たまご か あいぼう）だけに はいる
 function addStarToEgg(n){
   initEggState();
+  if(growTarget()==='aibou'){
+    const evo = aibouAddStars(n);
+    saveRecord();
+    if(evo){
+      setTimeout(()=>showAibouEvolve(), 800);
+      return true; // しんか中も nextQ は closeAibouPop に まかせる
+    }
+    return false;
+  }
   REC.eggs.starsInCurrentEgg += n;
-  const evo = aibouAddStars(n);   // おなじ スターを あいぼうにも（わけあわない）
   saveRecord();
   if(REC.eggs.starsInCurrentEgg >= EGG_STARS_NEEDED){
     // 正解演出（epopのアニメ）が終わった後に孵化演出を表示
-    // nextQはcloseEggHatch()で呼ばれるのでここでは呼ばない（あいぼうの しんかは そのあと）
+    // nextQはcloseEggHatch()で呼ばれるのでここでは呼ばない
     setTimeout(()=>hatchEgg(), 800);
     return true; // 孵化フラグ
-  }
-  if(evo){
-    setTimeout(()=>showAibouEvolve(), 800);
-    return true; // しんか中も nextQ は closeAibouPop に まかせる
   }
   return false;
 }
@@ -6406,6 +6432,44 @@ function aibouAddStars(n){
 // まだ みせていない しんかが あるか
 function aibouEvoPending(){ const a=aibouRec(); return !!a.type && aibouStageOf(a.stars)>a.stage; }
 
+// ── スターで そだてる ものを えらぶ（たまご / あいぼう の どちらか ひとつ）──
+// REC.growTarget に きろく。あいぼうを えらんでいない（かんせいした あと など）ときは たまごに はいる
+function growTarget(){
+  return (REC.growTarget==='aibou' && aibouRec().type) ? 'aibou' : 'egg';
+}
+function setGrowTarget(t){
+  if(t==='aibou' && !aibouRec().type){ openAibouPick(); return; }   // えらんだら aibouChoose で きりかわる
+  if(growTarget()===t) return;
+  REC.growTarget = t;
+  saveRecord();
+  renderEggWidget();
+  if(t==='aibou') spJa('これからは あいぼうを そだてるよ！');
+  else spJa('これからは たまごを そだてるよ！');
+}
+// ウィジェットの みだしに つける しるし
+function growBadge(t){
+  return growTarget()===t
+    ? '<span class="grow-badge on">⭐ そだてちゅう</span>'
+    : `<button class="grow-badge off" onclick="setGrowTarget('${t}')">💤 おやすみちゅう</button>`;
+}
+// ホームの きりかえスイッチ と、ウィジェットの みため
+function renderGrowSwitch(){
+  const w=$('grow-switch'); if(!w) return;
+  const cur=growTarget(), hasAib=!!aibouRec().type;
+  const opt=(t,label)=>{
+    const on=cur===t;
+    const sub=on ? '⭐ そだてちゅう' : (t==='aibou' && !hasAib ? 'えらんでね' : 'タップで きりかえ');
+    return `<button class="grow-opt${on?' on':''}" aria-pressed="${on}" onclick="setGrowTarget('${t}')">${label}<span>${sub}</span></button>`;
+  };
+  w.innerHTML=`<div class="grow-sw-title">⭐ スターで そだてるのは どっち？</div>
+    <div class="grow-sw">${opt('egg','🥚 たまご')}${opt('aibou','🌟 あいぼう')}</div>
+    <div class="grow-sw-note">いつでも かえられるよ（ためた スターは きえないよ）</div>`;
+  const eg=$('egg-widget'), ab=$('aibou-widget');
+  if(eg) eg.classList.toggle('grow-off', cur!=='egg');
+  if(ab) ab.classList.toggle('grow-off', cur!=='aibou');
+  const eb=$('egg-grow-badge'); if(eb) eb.innerHTML=growBadge('egg');
+}
+
 // ── ホームの ウィジェット ──
 function renderAibouWidget(){
   const w=$('aibou-widget'); if(!w) return;
@@ -6420,7 +6484,7 @@ function renderAibouWidget(){
     const st=Math.max(1,a.stage), cur=AIBOU_STARS[st-1], nxt=AIBOU_STARS[st];
     const pct=Math.min(100,(a.stars-cur)/(nxt-cur)*100);
     const rem=Math.max(0,nxt-a.stars);
-    w.innerHTML=`<div class="egg-title">🌟 あいぼうそだて</div>
+    w.innerHTML=`<div class="egg-title">🌟 あいぼうそだて ${growBadge('aibou')}</div>
       <div class="aib-row">
         <div class="aib-imgwrap" onclick="aibouTap()"><img class="aib-img" id="aib-img" src="${aibouImg(t.key,st)}" alt="${t.stages[st-1].n}"></div>
         <div class="aib-info">
@@ -6460,6 +6524,7 @@ function closeAibouPop(){
   AIB_POP='';
   stopAllSpeech();                 // とじたら 読み上げも とめる
   renderAibouWidget();
+  renderGrowSwitch();
   if(wasEvo) afterRewardPopup();   // 問題のとちゅうなら 次の問題へ
 }
 // えらぶ
@@ -6488,7 +6553,9 @@ function aibouConfirm(key){
 }
 function aibouChoose(key){
   const a=aibouRec(), t=aibouType(key);
-  a.type=key; a.stars=0; a.stage=1; saveRecord();
+  a.type=key; a.stars=0; a.stage=1;
+  REC.growTarget='aibou';            // えらんだ あいぼうを そだてる ように きりかえ
+  saveRecord();
   aibouPopShow('intro',`<div class="ehp-title">🌟 よろしくね！</div>
     <div class="aib-big"><img class="popin" src="${aibouImg(key,1)}" alt="${t.stages[0].n}"></div>
     <div class="ehp-name">${t.stages[0].n}</div>
@@ -7037,6 +7104,7 @@ function execReset(){
       maxLv: {add:0,sub:0,eng:0,kan:0,clk:0,shp:0},
       eggs: savedEggs, // たまごデータを復元
       aibou: savedAibou,
+      growTarget: REC.growTarget,
     };
     TS = 0; SS = 0;
     saveRecord();
