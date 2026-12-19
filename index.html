@@ -588,6 +588,24 @@ body{
 @keyframes twinkleStart{0%,100%{opacity:.4;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(20deg)}}
 
 .start-star{position:absolute;animation:twinkleStart ease-in-out infinite}
+/* スタート画面の 時間帯アイコン（startIconSVG が描く SVG） */
+.start-icon{width:128px;height:128px;display:block}
+.start-icon .fb{transform-box:fill-box;transform-origin:center}
+.start-icon .si-spin{animation:siSpin 14s linear infinite}
+.start-icon .si-blink{animation:siBlink 4s infinite}
+.start-icon .si-tw{animation:siTw 1.4s ease-in-out infinite alternate}
+.start-icon .si-zzz{animation:siZzz 2.6s ease-out infinite}
+.start-icon .si-bob{animation:siBob 3s ease-in-out infinite}
+.start-icon .si-rise{animation:siRise 3.2s ease-in-out infinite}
+.start-icon .si-fly{animation:siFly 6s linear infinite}
+@keyframes siSpin{to{transform:rotate(360deg)}}
+@keyframes siBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes siTw{from{opacity:.25;transform:scale(.6)}to{opacity:1;transform:scale(1.15)}}
+@keyframes siZzz{0%{opacity:0;transform:translate(0,6px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-18px) scale(1.1)}}
+@keyframes siBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes siRise{0%,100%{transform:translateY(4px)}50%{transform:translateY(-3px)}}
+@keyframes siFly{0%{transform:translate(-30px,6px)}100%{transform:translate(40px,-8px)}}
+@media (prefers-reduced-motion:reduce){.start-icon *{animation:none !important}}
 .start-char{
   font-size:100px;line-height:1;
   animation:startFloat 2.8s ease-in-out infinite;
@@ -6718,11 +6736,80 @@ function startApp(){
   }, 600);
 }
 
+// ── スタート画面の 時間帯アイコン（SVG）──
+// t: 'morning'（ねむそうに おかから のぼる）| 'day'（にっこり ぱちぱち）| 'evening'（とりと いっしょ）| 'night'（ナイトキャップで すやすや）
+function startIconSVG(t){
+  // かお（mood: 'open' まばたき / 'sleep' ねむねむ / 'happy' にっこり）
+  const face=(x,y,k,mood)=>{
+    let eyes, mouth;
+    if(mood==='sleep'){
+      eyes=`<path d="M${x-10*k} ${y} q${4*k} ${4*k} ${8*k} 0 M${x+2*k} ${y} q${4*k} ${4*k} ${8*k} 0" stroke="#5D4037" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;
+      mouth=`<ellipse cx="${x}" cy="${y+10*k}" rx="${2.6*k}" ry="${2*k}" fill="#C0504D"/>`;
+    } else if(mood==='happy'){
+      eyes=`<path d="M${x-10*k} ${y+2*k} q${4*k} ${-6*k} ${8*k} 0 M${x+2*k} ${y+2*k} q${4*k} ${-6*k} ${8*k} 0" stroke="#5D4037" stroke-width="${2.6*k}" fill="none" stroke-linecap="round"/>`;
+      mouth=`<path d="M${x-6*k} ${y+8*k} q${6*k} ${7*k} ${12*k} 0 z" fill="#C0504D"/>`;
+    } else {
+      eyes=`<g class="fb si-blink"><circle cx="${x-6*k}" cy="${y}" r="${3.4*k}" fill="#4E342E"/><circle cx="${x+6*k}" cy="${y}" r="${3.4*k}" fill="#4E342E"/>
+        <circle cx="${x-5*k}" cy="${y-1.3*k}" r="${1.1*k}" fill="#fff"/><circle cx="${x+7*k}" cy="${y-1.3*k}" r="${1.1*k}" fill="#fff"/></g>`;
+      mouth=`<path d="M${x-5*k} ${y+7*k} q${5*k} ${6*k} ${10*k} 0" stroke="#5D4037" stroke-width="${2.4*k}" fill="none" stroke-linecap="round"/>`;
+    }
+    const cheeks=`<ellipse cx="${x-12*k}" cy="${y+6*k}" rx="${3.6*k}" ry="${2.4*k}" fill="#FF8A80" opacity=".55"/><ellipse cx="${x+12*k}" cy="${y+6*k}" rx="${3.6*k}" ry="${2.4*k}" fill="#FF8A80" opacity=".55"/>`;
+    return eyes+cheeks+mouth;
+  };
+  // ひかりの せん（ぐるぐる まわる）
+  const rays=(cx,cy,r1,r2,col,dur)=>{
+    let s='';
+    for(let i=0;i<12;i++){
+      const a=i/12*Math.PI*2, c=Math.cos(a), n=Math.sin(a);
+      s+=`<line x1="${(cx+c*r1).toFixed(1)}" y1="${(cy+n*r1).toFixed(1)}" x2="${(cx+c*r2).toFixed(1)}" y2="${(cy+n*r2).toFixed(1)}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;
+    }
+    return `<g class="fb si-spin"${dur?` style="animation-duration:${dur}s"`:''}>${s}</g>`;
+  };
+  const sun=(cx,cy,r,c1,c2,mood)=>`<defs><radialGradient id="si-sun-${t}" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#si-sun-${t})"/>${face(cx,cy+1,r/28,mood)}`;
+  const star=(x,y,r,d,col='#FFF59D')=>{
+    const p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.45:r; p.push((x+Math.cos(a)*rr).toFixed(1)+','+(y+Math.sin(a)*rr).toFixed(1)); }
+    return `<polygon class="fb si-tw" style="animation-delay:${d}s" points="${p.join(' ')}" fill="${col}"/>`;
+  };
+  // まるい おか（ふたつ かさねる）
+  const hill=(c1,c2)=>`<path d="M4 106 C14 84 40 80 58 90 C74 80 104 82 116 106 Q116 112 108 112 H12 Q4 112 4 106Z" fill="${c1}"/>
+    <path d="M14 108 C30 94 52 94 70 100 C84 96 98 98 106 108 Q106 112 100 112 H20 Q14 112 14 108Z" fill="${c2}"/>`;
+  let body;
+  if(t==='morning'){
+    body=`<g class="si-rise">${rays(60,74,42,52,'#FFCA28')}${sun(60,74,32,'#FFF59D','#FFB300','sleep')}</g>
+      ${hill('#81C784','#66BB6A')}
+      ${star(100,22,5,0,'#fff')}`;
+  } else if(t==='day'){
+    body=`${rays(60,60,40,53,'#FFC107')}${sun(60,60,33,'#FFF9C4','#FFB300','open')}`;
+  } else if(t==='evening'){
+    body=`<g class="si-fly" stroke="#6D4C41" stroke-width="2" fill="none" stroke-linecap="round"><path d="M30 30 q4 -4 8 0 q4 -4 8 0"/><path d="M44 40 q3 -3 6 0 q3 -3 6 0"/></g>
+      ${rays(60,68,40,50,'#FF8A65',22)}${sun(60,68,32,'#FFCC80','#FF7043','happy')}
+      ${hill('#A1887F','#8D6E63')}`;
+  } else {
+    // みかづき（まるを マスクで けずる）＋ ナイトキャップ ＋ Zzz
+    const cx=58, cy=64, r=38;
+    body=`${star(18,24,5,0)}${star(100,18,4,.5)}${star(96,96,5,1)}
+      <defs><mask id="si-moon-${t}"><rect width="120" height="120" fill="#fff"/><circle cx="${cx+r*.55}" cy="${cy-r*.35}" r="${r*.85}" fill="#000"/></mask>
+        <radialGradient id="si-moong" cx=".3" cy=".4" r=".8"><stop offset="0" stop-color="#FFF9C4"/><stop offset="1" stop-color="#FFD54F"/></radialGradient></defs>
+      <g class="si-bob"><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#si-moong)" mask="url(#si-moon-${t})"/>${face(cx-r*.42,cy+r*.18,r/40,'sleep')}
+        <path d="M22 44 Q30 14 60 20 L48 44 Z" fill="#5C6BC0"/><circle cx="62" cy="19" r="6" fill="#fff"/>
+        <path d="M20 44 Q34 38 50 44" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+      <g font-family="sans-serif" font-weight="900" fill="#fff">
+        <text class="si-zzz" x="84" y="46" font-size="11">Z</text>
+        <text class="si-zzz" style="animation-delay:.9s" x="90" y="40" font-size="9">z</text>
+        <text class="si-zzz" style="animation-delay:1.8s" x="95" y="34" font-size="7">z</text></g>`;
+  }
+  const alt={morning:'おはよう',day:'こんにちは',evening:'ゆうがた',night:'おやすみ'}[t]||'';
+  return `<svg class="start-icon" viewBox="0 0 120 120" role="img" aria-label="${alt}">${body}</svg>`;
+}
+
 // ── スタート画面：時間帯で背景・絵文字を変える ──
 (function(){
   const ss=document.getElementById('start-screen');
   if(!ss) return;
-  const h=new Date().getHours();
+  // ?time=morning|day|evening|night で 時間帯を ためしに きりかえられる（かくにん用）
+  const TEST_H={morning:7, day:12, evening:18, night:22}[new URLSearchParams(location.search).get('time')];
+  const h = TEST_H!==undefined ? TEST_H : new Date().getHours();
   let cls, emoji, icon, msg;
   if(h>=5 && h<10){
     cls='time-morning'; emoji='🌅'; icon='sunrise'; msg='おはよう！いっしょにべんきょうしよう！';
@@ -6735,9 +6822,8 @@ function startApp(){
   }
   ss.classList.add(cls);
   const charEl=ss.querySelector('.start-char');
-  // Fluent Emoji 3D のアイコン画像（読み込めない場合は従来の絵文字にフォールバック）
-  if(charEl) charEl.innerHTML =
-    `<img src="assets/time/${icon}_3d.png" alt="${emoji}" style="height:104px;vertical-align:bottom" onerror="this.replaceWith(this.alt)">`;
+  // 時間帯の キャラアイコン（にこにこ おひさま ＆ ねむねむ おつきさま・SVG アニメ）
+  if(charEl) charEl.innerHTML = startIconSVG(cls.replace('time-',''));
   const subEl=ss.querySelector('.start-sub');
   if(subEl) subEl.textContent=msg;
   if(cls==='time-morning'||cls==='time-day'){
