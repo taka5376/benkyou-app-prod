@@ -750,9 +750,10 @@ body{
 #egg-collection{margin-top:12px;}
 .ecol-title{font-size:13px;font-weight:900;color:#8D6E63;margin-bottom:8px;text-align:left;display:flex;align-items:center;gap:5px;}
 .ecol-title #ecol-count{font-size:11px;color:#B0A090;font-weight:900;}
-.ecol-tabs{display:flex;gap:8px;margin-bottom:10px;}
+/* だんかいが ふえても はみださないよう、入りきらない分は つぎの行へ */
+.ecol-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-bottom:10px;}
 .ecol-tab{
-  flex:1;padding:8px 6px;border-radius:14px;font-family:inherit;
+  padding:8px 6px;border-radius:14px;font-family:inherit;
   font-size:13px;font-weight:900;cursor:pointer;
   background:#F2EDE3;border:2.5px solid #E0D6C4;color:#A8987E;
   box-shadow:0 3px 0 #D8CDB8;transition:transform .1s,box-shadow .1s;
@@ -5860,6 +5861,108 @@ const EGG_CHARS = [
   {char:'🐲', name:'うみのりゅう',     msg:'ふかい うみの ぬしだよ！', iro:'ao', mark:'🌊'},
   {char:'⭐', name:'ぎんがのこ',       msg:'ほしぞらを つれてきたよ！'},
   {char:'👑', name:'でんせつのおうじゃ',msg:'ぜんぶ あつめた きみに かんぱい！'},
+  // ── 5だんめ（201〜250）：ChatGPTで作った絵（assets/egg/）──
+  {img:'e201', name:'トゲトゲフグ',      msg:'ぷくーっと ふくらむよ！'},  // s4_01
+  {img:'e202', name:'カクレクマノミ',    msg:'イソギンチャクに かくれんぼ！'},  // s4_02
+  {img:'e203', name:'キンギョ',          msg:'ひらひら しっぽが じまんだよ！'},  // s4_04
+  {img:'e204', name:'ウーパールーパー',  msg:'にこにこ えがおで およぐよ！'},  // s4_05
+  {img:'e205', name:'アオウミガメ',      msg:'うみを ゆったり たびするよ！'},  // s4_06
+  {img:'e206', name:'ふわふわクラゲ',    msg:'ふわふわ ただようよ〜！'},  // s4_07
+  {img:'e207', name:'タツノオトシゴ',    msg:'くるんと しっぽで つかまるよ！'},  // s4_08
+  {img:'e208', name:'アオカケス',        msg:'あおい はねが かっこいいでしょ！'},  // s4_09
+  {img:'e209', name:'オカメインコ',      msg:'ほっぺが まっかで かわいいよ！'},  // s4_10
+  {img:'e210', name:'ペンギンのあかちゃん', msg:'よちよち あるくよ！'},  // s4_11
+  {img:'e211', name:'カワセミ',          msg:'みずに ひゅーっと とびこむよ！'},  // s4_12
+  {img:'e212', name:'まるまるテントウ',  msg:'ころころ まんまるだよ！'},  // s4_13
+  {img:'e213', name:'もふもふミツバチ',  msg:'はちみつ あつめて くるね！'},  // s4_14
+  {img:'e214', name:'モルフォチョウ',    msg:'きらきら あおい はねだよ！'},  // s4_15
+  {img:'e215', name:'ちびカマキリ',      msg:'かまを かまえて ポーズ！'},  // s4_16
+  {img:'e216', name:'グリーンザウルス',  msg:'がおっ！げんき いっぱい！'},  // s5_01
+  {img:'e217', name:'ちびクジャク',      msg:'はねを ひろげて キラキラ！'},  // s5_02
+  {img:'e218', name:'でんせつのキリン',  msg:'しあわせを はこぶ どうぶつだよ！'},  // s5_03
+  {img:'e219', name:'ゆきのこりゅう',    msg:'つめたい いきで ひんやり！'},  // s5_04
+  {img:'e220', name:'キバイノシシ',      msg:'まっすぐ とっしん！'},  // s5_05
+  {img:'e221', name:'オオヤマネコ',      msg:'みみの ふさふさが じまんだよ！'},  // s5_06
+  {img:'e222', name:'ゆめのペガサス',    msg:'そらの うえまで とんでいこう！'},  // s5_07
+  {img:'e223', name:'しましまアライグマ', msg:'ごしごし あらうのが すき！'},  // s5_08
+  {img:'e224', name:'チクチクハリネズミ', msg:'せなかが チクチク！'},  // s5_09
+  {img:'e225', name:'ふわふわレッサーパンダ', msg:'しっぽが しましまだよ！'},  // s5_10
+  {img:'e226', name:'カワウソ',          msg:'およぐのが だいすき！'},  // s5_11
+  {img:'e227', name:'クオッカ',          msg:'せかいいち えがおの どうぶつ！'},  // s5_12
+  {img:'e228', name:'ぞうのあかちゃん',  msg:'ながい おはなで パオーン！'},  // s5_13
+  {img:'e229', name:'ころころパンダ',    msg:'ささを もぐもぐ！'},  // s5_14
+  {img:'e230', name:'ちびザウルス',      msg:'てを ふって こんにちは！'},  // s1_01
+  {img:'e231', name:'まほうのうさぎ',    msg:'ほしの つえで まほう かけちゃう！'},  // s1_02
+  {img:'e232', name:'ネコロボ',          msg:'ピコピコ！ネコみみ ロボだよ！'},  // s1_03
+  {img:'e233', name:'パイロットペンギン', msg:'ゴーグル つけて しゅっぱつ！'},  // s1_04
+  {img:'e234', name:'ハートおばけ',      msg:'こわくないよ！ハート あげる！'},  // s1_05
+  {img:'e235', name:'キノコちゃん',      msg:'もりの なかから こんにちは！'},  // s1_06
+  {img:'e236', name:'ひとつめモンスター', msg:'おおきな めで よく みえるよ！'},  // s1_07
+  {img:'e237', name:'バンダナこぐま',    msg:'いっしょに あそぼう！'},  // s1_08
+  {img:'e238', name:'ちびナイト',        msg:'たてと けんで まもるよ！'},  // s1_09
+  {img:'e239', name:'かみなりぐも',      msg:'ゴロゴロ ピカッ！'},  // s1_10
+  {img:'e240', name:'カッパ',            msg:'きゅうり だいすき！'},  // s1_11
+  {img:'e241', name:'ドラキュラねこ',    msg:'マントで ばさっ！'},  // s1_12
+  {img:'e242', name:'にじいろユニコーン', msg:'にじいろの たてがみだよ！'},  // s1_13
+  {img:'e243', name:'ガブガブザメ',      msg:'ガブッ！でも やさしいよ！'},  // s1_14
+  {img:'e244', name:'もこもこアルパカ',  msg:'もこもこ ふわふわ！'},  // s1_15
+  {img:'e245', name:'ふわふわこいぬ',    msg:'しっぽ ふりふり！'},  // s7_04
+  {img:'e246', name:'おはなちゃん',      msg:'おはなが さいたよ！'},  // s7_06
+  {img:'e247', name:'リボンうさぎ',      msg:'リボンが おきにいり！'},  // s7_13
+  {img:'e248', name:'コウモリくん',      msg:'よるの そらを パタパタ！'},  // s7_14
+  {img:'e249', name:'ソフトクリームくん', msg:'ひんやり あまーい！'},  // s7_15
+  {img:'e250', name:'おうさまペンギン',  msg:'えっへん！ペンギンの おうさまだよ！'},  // s7_16
+  // ── 6だんめ（251〜300）：ぼうけん・モンスター・おとぎばなし ──
+  {img:'e251', name:'ちびドラゴン',      msg:'はねで パタパタ とべるよ！'},  // s7_01
+  {img:'e252', name:'ふわふわイエティ',  msg:'ゆきやまから きたよ！'},  // s7_05
+  {img:'e253', name:'まじょおばけ',      msg:'ひゅーどろ まほう！'},  // s7_07
+  {img:'e254', name:'ひとつめトロル',    msg:'こんぼうで ドーン！'},  // s7_08
+  {img:'e255', name:'ジャックオーランタン', msg:'トリック オア トリート！'},  // s7_09
+  {img:'e256', name:'うちゅうザウルス',  msg:'アンテナで うちゅうと おはなしするよ！'},  // s7_10
+  {img:'e257', name:'にじぐも',          msg:'あめの あとは にじが でるよ！'},  // s7_11
+  {img:'e258', name:'あかいヒーロー',    msg:'せいぎの ヒーロー さんじょう！'},  // s6_01
+  {img:'e259', name:'ゆうしゃ',          msg:'いっしょに ぼうけんに でよう！'},  // s2_01
+  {img:'e260', name:'てんし',            msg:'みんなに しあわせを とどけるよ！'},  // s2_02
+  {img:'e261', name:'ちびデビル',        msg:'いたずら だいすき！'},  // s2_03
+  {img:'e262', name:'ゴールドロボ',      msg:'ピピッ！せいぎの ロボだよ！'},  // s2_04
+  {img:'e263', name:'ほしのまほうつかい', msg:'まほうの じゅもんを となえるよ！'},  // s2_05
+  {img:'e264', name:'オーク',            msg:'おのを ぶんぶん！'},  // s2_06
+  {img:'e265', name:'もりのようせい',    msg:'はなの かおりが すき！'},  // s2_07
+  {img:'e266', name:'がいこつのおう',    msg:'ほねほね おうさまだぞ！'},  // s2_08
+  {img:'e267', name:'ゴーレム',          msg:'いわの からだは かたいぞ！'},  // s2_09
+  {img:'e268', name:'レッドドラゴン',    msg:'ほのおを ボーッ！'},  // s2_11
+  {img:'e269', name:'いのりのシスター',  msg:'いたいの いたいの とんでいけ！'},  // s2_12
+  {img:'e270', name:'にんじゃ',          msg:'しのびあし…ドロン！'},  // s2_13
+  {img:'e271', name:'ミミック',          msg:'たからばこだと おもった？ガブッ！'},  // s2_14
+  {img:'e272', name:'スチームゴーレム',  msg:'ガシャン ガシャン！'},  // s2_15
+  {img:'e273', name:'めだまデビル',      msg:'ぎょろっと みてるよ！'},  // s2_16
+  {img:'e274', name:'つばさのきし',      msg:'つばさの かぶとが じまんだよ！'},  // s3_01
+  {img:'e275', name:'ハープのてんし',    msg:'ポロロン♪ いい おとでしょ！'},  // s3_03
+  {img:'e276', name:'むらさきデビル',    msg:'しっぽが くるん！'},  // s3_04
+  {img:'e277', name:'くろりゅう',        msg:'よるの そらの つよい りゅうだぞ！'},  // s3_05
+  {img:'e278', name:'かぶとオーク',      msg:'トゲトゲ こんぼう！'},  // s3_06
+  {img:'e279', name:'がいこつせんし',    msg:'カタカタ！たたかうぞ！'},  // s3_07
+  {img:'e280', name:'ふわりおばけ',      msg:'ばあっ！おどろいた？'},  // s3_08
+  {img:'e281', name:'ミイラ',            msg:'ぐるぐる ほうたい！'},  // s3_09
+  {img:'e282', name:'こけゴーレム',      msg:'せなかに こけが はえてるよ！'},  // s3_11
+  {img:'e283', name:'ブルーロボ',        msg:'ピピッ！なかよく しよう！'},  // s3_13
+  {img:'e284', name:'やみのまじゅつし',  msg:'くらやみの まほうだ…！'},  // s3_14
+  {img:'e285', name:'あばれイエティ',    msg:'こんぼうで ゆきを ドカーン！'},  // s3_16
+  {img:'e286', name:'おうさま',          msg:'わしが この くにの おうさまじゃ！'},  // s8_01
+  {img:'e287', name:'おうじさま',        msg:'ごきげんよう！'},  // s8_02
+  {img:'e288', name:'おひめさま',        msg:'いっしょに おどりましょう！'},  // s8_03
+  {img:'e289', name:'かみなりのかみさま', msg:'かみなりを あやつるぞ！'},  // s8_04
+  {img:'e290', name:'きぞく',            msg:'わたしは きぞくだよ！'},  // s8_05
+  {img:'e291', name:'きふじん',          msg:'おほほ！すてきな ひね！'},  // s8_06
+  {img:'e292', name:'のうかのこ',        msg:'はたけしごと がんばるよ！'},  // s8_07
+  {img:'e293', name:'やさいのおばあさん', msg:'とれたて やさいだよ！'},  // s8_08
+  {img:'e294', name:'なきむしのこ',      msg:'ぐすん…でも がんばる！'},  // s8_09
+  {img:'e295', name:'まいごのむすめ',    msg:'ぐすん…おうちに かえりたいな'},  // s8_10
+  {img:'e296', name:'くさりのせんし',    msg:'くさりなんか まけないぞ！'},  // s8_11
+  {img:'e297', name:'ゾンビ',            msg:'うー…あー…いっしょに あそぼう…'},  // s8_12
+  {img:'e298', name:'ドラキュラ',        msg:'マントを ひるがえすぞ！'},  // s8_14
+  {img:'e299', name:'むらさきのまじょ',  msg:'まほうの くすりを つくるよ！'},  // s8_15
+  {img:'e300', name:'しにがみ',          msg:'こわくないよ…たぶん！'},  // s8_16
 ];
 // たまごの だんかい（50個ごとに解禁：1〜50 / 51〜100 / 101〜150 / 151〜200）
 const EGG_BATCH = 50;
@@ -5917,6 +6020,8 @@ const EGG_IRO = {
 function eggCharHTML(c, px){
   if(c && c.isGugu) return guguPenguinSVG(px || 40);
   if(!c) return '❓';
+  // 絵のキャラ（201〜）：まわりの文字の大きさ（1em）に あわせて 絵文字と同じくらいに見せる
+  if(c.img) return `<img src="assets/egg/${c.img}.webp" alt="${c.name}" draggable="false" style="width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle">`;
   if(!c.iro && !c.mark) return c.char;
   const f = c.iro && EGG_IRO[c.iro] ? `filter:${EGG_IRO[c.iro]};` : '';
   const mark = c.mark
@@ -5947,7 +6052,25 @@ function initEggState(){
       currentEggIdx: Math.floor(Math.random()*EGG_BATCH), // 最初は1だんめから
     };
     saveRecord();
+    return;
   }
+  // キャラを ふやしたあと：いまの たまごが もう集めた キャラなら、新しい キャラに とりかえる
+  //   （ぜんぶ集めた子が また同じキャラを 引かないように。ためた スターは そのまま）
+  const e = REC.eggs;
+  if(e.collected.includes(e.currentEggIdx)){
+    const next = pickNextEggIdx(e);
+    if(!e.collected.includes(next)){ e.currentEggIdx = next; saveRecord(); }
+  }
+}
+
+// つぎの たまごの キャラを えらぶ（解禁ずみの だんかいから・まだ出ていないものを優先）
+function pickNextEggIdx(e){
+  const maxN = eggUnlockedMax();
+  const notCollected = [];
+  for(let i=0;i<maxN;i++){ if(!e.collected.includes(i)) notCollected.push(i); }
+  return notCollected.length > 0
+    ? notCollected[Math.floor(Math.random()*notCollected.length)]
+    : Math.floor(Math.random()*maxN);
 }
 
 // たまごの だんかい数（50個ごと。EGG_CHARSを増やせば自動でふえる）
@@ -6186,13 +6309,8 @@ function hatchEgg(){
   // コレクションに追加
   if(!e.collected.includes(idx)) e.collected.push(idx);
 
-  // 次の卵をセット（解禁ずみのだんかいから・まだ出ていないものを優先）
-  const maxN = eggUnlockedMax();
-  const notCollected = [];
-  for(let i=0;i<maxN;i++){ if(!e.collected.includes(i)) notCollected.push(i); }
-  e.currentEggIdx = notCollected.length > 0
-    ? notCollected[Math.floor(Math.random()*notCollected.length)]
-    : Math.floor(Math.random()*maxN);
+  // 次の卵をセット
+  e.currentEggIdx = pickNextEggIdx(e);
   e.starsInCurrentEgg = 0;
   saveRecord();
 
